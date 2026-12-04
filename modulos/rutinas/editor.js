@@ -33,7 +33,9 @@ const esBalanza=r=>r.k==='PISO|1|61'||r.k==='PISO|1|62'||/ (arabesc[a-z]*|fli(c|
 // Paralelas: elementos que llegan a manos balanceando atrás, y lo que puede seguir sin valor en la misma dirección.
 // Paralelas: elementos que terminan balanceando atrás. La braquial subida de pecho, si no lleva corte adelante,
 // termina por naturaleza con un vuelo atrás (criterio de Manu).
-const llegaAManos=r=>{const t=txt(r);return r.k==='PARALELAS|2|1'||/ (vuelo|imp(ulso)? a manos) /.test(t)||((/ (braq(uial)? subida de pecho|pechada) /.test(t)||r.k==='PARALELAS|1|1')&&!/ corte /.test(t))||(/ moy /.test(t)&&!/ (ap inv|apoyo invertido|handstand|hdst|braq|braquial|upper arm|mortal|salto|tippelt|nolet|giraldo) /.test(t));};
+// Paralelas: el Makuts al apoyo termina con vuelo atrás a manos (criterio de Manu); el Makuts a braquial no.
+const esMakutsApoyo=r=>{const t=txt(r);return / makuts /.test(t)&&!/ (braq|braquial|upper arm|up arm|upper hang) /.test(t);};
+const llegaAManos=r=>{const t=txt(r);return r.k==='PARALELAS|2|1'||/ (vuelo|imp(ulso)? a manos) /.test(t)||((/ (braq(uial)? subida de pecho|pechada) /.test(t)||r.k==='PARALELAS|1|1')&&!/ corte /.test(t))||(/ moy /.test(t)&&!/ (ap inv|apoyo invertido|handstand|hdst|braq|braquial|upper arm|mortal|salto|tippelt|nolet|giraldo) /.test(t))||esMakutsApoyo(r);};
 // Paralelas: la alemana (báscula de impulso) termina con un vuelo atrás, salvo que se detenga en L-sit,
 // llegue al apoyo invertido o lleve giro (criterio de Manu).
 const alemanaAtras=r=>{const t=txt(r);if(r.k==='PARALELAS|3|73')return!/ (l|l sit|lsit|escuadra|v sit|vsit) /.test(t);
@@ -555,6 +557,7 @@ function compute(ap,rows,nivel,plantada,opt){
     // Con solo apodo (sin elemento del Código), "doble en C/V" en paralelas es la salida atrás.
     const salidaAtras=i+1===rows.length-1&&(/ atras /.test(nb)||(!b.k&&/ doble (en c|en v|c|v|agrup|agrupado|carpa|ext|extendido) /.test(nb)))&&!/ (adelante|ade|adel|al frente) /.test(nb);
     if(aManos&&salidaAtras)res.enotes.push(`Vuelo perdido / contrabalanceo: después de "${a.n}" (termina balanceando atrás) sale "${b.n}" hacia atrás, en contra del balanceo. Tendría que haber un cambio antes (½ giro, giro, Healy o Gatson; márcalo en "Después hace"). -0.30 del jurado E.`);
+    else if(aManos&&baja&&esMakutsApoyo(a))res.enotes.push(`Vuelo perdido / contrabalanceo: "${a.n}"${/makuts/i.test(a.n||'')?'':' (Makuts)'} termina con vuelo atrás a manos y después va "${b.n}", en contra del balanceo. Tendría que haber un cambio antes (½ giro, giro, Healy o Gatson; márcalo en "Después hace" del Makuts). -0.30 del jurado E.`);
     else if(aManos&&baja)res.enotes.push(`Posible contrabalanceo: "${a.n}" y después "${b.n}". -0.30 del jurado E (después de llegar a manos o de una alemana, que terminan balanceando atrás, el siguiente elemento debe seguir en la misma dirección o ir precedido de un elemento de fuerza). Si después del vuelo hace un cambio, giro, Healy o Gatson sin capturarlo, márcalo en el elemento.`);});
   if(ap==='PARALELAS'&&nivel!=='N7'&&nivel!=='N8')rows.forEach((b,i)=>{const a=rows[i-1];if(!a||!bajaABraquial(b)||permiteBraquial(a))return;
     res.enotes.push(`Contrabalanceo: "${b.n}" baja a braquial después de "${a.n}". A la braquial solo se llega de entrada, después de un cambio, de un Kato, de un gigante o Felge a manos (vuelta completa), de un Tippelt (fuerza a manos), de un Diamidov o de un elemento que termina en braquial (ballestón, Felge a braquial…); de un vuelo, un L-sit o una alemana no. -0.30 del jurado E.`);});
