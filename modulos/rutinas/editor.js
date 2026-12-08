@@ -636,7 +636,8 @@ function compute(ap,rows,nivel,plantada,opt){
   const descOf=r=>txt(r);
   const usagN=nivel==='N7'||nivel==='N8';
   if(ap==='PISO'){
-    const multi=r=>r.t==='C'&&(r.g===2||r.g===3)&&/ (doble|triple|dob|tri) /.test(descOf(r));
+    // Dos mortales en un mismo elemento (Tsukahara, Kolyvanov…) también es mortal múltiple (criterio de Manu).
+    const multi=r=>r.t==='C'&&(r.g===2||r.g===3)&&(/ (doble|triple|dob|tri) /.test(descOf(r))||/ mortal .* y mortal /.test(descOf(r)));
     if(!usagN){
       // Art. 10.2.2 punto 3: mortal múltiple dentro de los 8 elementos; en FIG (sénior) debe ser la salida.
       // N9 y N10 son juvenil: basta con un mortal múltiple en cualquier parte del ejercicio.
