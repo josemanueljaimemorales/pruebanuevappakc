@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Intercambio AKC</title>
+<style>
+  :root{--fondo:#f4f1ea;--tarjeta:#fff;--texto:#1d1d1f;--suave:#6b6b70;--oro:#c5a45a;--rojo:#b3261e;--verde:#1f6f43}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--fondo);color:var(--texto);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .tarjeta{width:100%;max-width:420px;background:var(--tarjeta);border-radius:22px;padding:28px 22px 30px;
+    text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08);border-top:6px solid var(--rojo)}
+  .logo{width:150px;max-width:60%;height:auto;margin:0 auto 6px;display:block}
+  .titulo{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--verde);font-weight:700;margin:4px 0 18px}
+  .hola{font-size:22px;font-weight:700;margin:0 0 6px}
+  .texto{font-size:16px;color:var(--suave);margin:0 0 22px;line-height:1.4}
+  .regalo{font-size:64px;line-height:1;margin:6px 0 14px}
+  button{appearance:none;border:0;border-radius:14px;background:var(--rojo);color:#fff;font-size:18px;font-weight:700;
+    padding:16px 22px;width:100%;cursor:pointer}
+  button:active{transform:scale(.98)}
+  .nombre{font-size:32px;font-weight:800;color:var(--rojo);margin:6px 0 8px;line-height:1.15}
+  .nota{font-size:14px;color:var(--suave);margin-top:18px;line-height:1.4}
+  .oculto{display:none}
+  .error{color:var(--suave);font-size:16px;line-height:1.4}
+</style>
+</head>
+<body>
+<main class="tarjeta">
+  <img class="logo" src="logo-intercambio.png" alt="Águilas de Kids Center">
+  <div class="titulo">Intercambio navideño GAV</div>
+
+  <section id="antes" class="oculto">
+    <p class="hola" id="hola"></p>
+    <p class="texto">Toca el botón para ver a quién le vas a dar tu regalo. ¡Es secreto, no se lo digas a nadie!</p>
+    <div class="regalo" aria-hidden="true">🎁</div>
+    <button id="ver" type="button">Ver a quién le doy</button>
+  </section>
+
+  <section id="despues" class="oculto">
+    <p class="texto" style="margin-bottom:6px">Te toca darle tu regalo a:</p>
+    <div class="nombre" id="nombre"></div>
+    <div class="regalo" aria-hidden="true">🎄</div>
+    <p class="nota">Guarda el secreto hasta el día del intercambio.</p>
+  </section>
+
+  <p id="error" class="error oculto">Este enlace no está completo. Pídele a tu entrenador que te lo vuelva a mandar.</p>
+</main>
+<script>
+// El nombre no está en esta página: va escondido en el enlace de cada niño (después de #).
+(function(){
+  var CLAVE = "AKC-intercambio-GAV";
+  function leer(h){
+    try{
+      h = h.replace(/-/g,"+").replace(/_/g,"/");
+      while(h.length % 4) h += "=";
+      var b = atob(h), s = "";
+      for (var i = 0; i < b.length; i++) s += String.fromCharCode(b.charCodeAt(i) ^ CLAVE.charCodeAt(i % CLAVE.length));
+      var d = JSON.parse(decodeURIComponent(escape(s)));
+      return (d && d.d && d.r) ? d : null;
+    }catch(e){ return null; }
+  }
+  var d = leer(location.hash.slice(1));
+  if (!d){ document.getElementById("error").classList.remove("oculto"); return; }
+  document.getElementById("hola").textContent = "¡Hola, " + d.d + "!";
+  document.getElementById("antes").classList.remove("oculto");
+  document.getElementById("ver").addEventListener("click", function(){
+    document.getElementById("nombre").textContent = d.r;
+    document.getElementById("antes").classList.add("oculto");
+    document.getElementById("despues").classList.remove("oculto");
+  });
+})();
+</script>
+</body>
+</html>
