@@ -792,10 +792,10 @@ function renderAthlete(){
         h+=`<div class="link"><button class="${r.c?(val>0?'on':sinBono?'':'bad'):(ui.ap==='PISO'?'pos':'')}" data-act="link" data-i="${i}">${lbl}</button>${r.c?'':`<button class="nox" data-act="nolink" data-i="${i}" aria-label="No usar esta conexión" title="No usar esta conexión">✕</button>`}</div>`;}
       else h+='<div class="gap"></div>';}
   });
-  h+=`</div><div class="add"><label for="q" class="add-t">＋ Agregar elemento</label><input id="q" type="search" enterkeyhint="search" placeholder="Apodo, nombre o ID (ej. Tippelt)" value="${esc(ui.replace<0?ui.q:'')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div id="sug"></div></div>`;
+  h+=`</div><div class="add"><div class="add-t">＋ Agregar elemento</div>${pgTabs()}${PG.modo==='g'?pgHTML(a):`<input id="q" aria-label="Buscar elemento" type="search" enterkeyhint="search" placeholder="Apodo, nombre o ID (ej. Tippelt)" value="${esc(ui.replace<0?ui.q:'')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div id="sug"></div>`}</div>`;
   h+=`<div class="actions"><button class="btn ghost" data-act="reseed">Volver a cargar del Excel</button></div>`;
   root.innerHTML=h;
-  const q=document.getElementById('q'); if(ui.replace<0&&ui.q){q.focus();q.setSelectionRange(q.value.length,q.value.length);renderSug(ui.q,'sug');}
+  const q=document.getElementById('q'); if(q&&ui.replace<0&&ui.q){q.focus();q.setSelectionRange(q.value.length,q.value.length);renderSug(ui.q,'sug');}
 }
 function editPanel(r,i,a,pot){
   let h=`<div class="edit"><label>Nombre como lo llaman<input data-f="n" data-i="${i}" value="${esc(r.n)}"></label>`;
@@ -837,11 +837,59 @@ function renderSug(q,target){
   box.innerHTML=h;
 }
 
+/* ---------- Agregar elemento por grupo del Código (18-dic-2026) ----------
+   Además de buscar, el entrenador o juez elige el grupo del aparato y ve sus elementos en el orden del Código, con
+   filtro por valor (A, B, C…). Mismas reglas que la búsqueda (sin casillas vacías; flops y combinados de arzón solo en
+   N9, N10 y FIG; arzón N8 con su tabla; juveniles en N7 y N8). Al tocar uno se agrega igual que desde la búsqueda. */
+const PG={modo:'',ap:null,g:null,l:null};
+try{PG.modo=localStorage.getItem('editor_agregar_modo')==='g'?'g':'';}catch(e){}
+function pgOk(k,nivel){const e=CAT[k];return !!e&&!e.x&&!(e.flop&&(nivel==='N7'||nivel==='N8'));}
+function pgLista(ap,nivel){
+  const tab=table(ap,nivel), pref=tab==='N8ARZON'?'N8ARZON|':ap+'|', m=new Map();
+  const put=(g,k)=>{if(!m.has(g))m.set(g,[]);m.get(g).push(k);};
+  for(const k of Object.keys(CAT)){if(!pgOk(k,nivel))continue;
+    if(k.startsWith(pref))put(k.split('|')[1],k);
+    else if(tab==='N8ARZON'&&n8RecorridoSpindle(k))put(k.split('|')[1],k);}
+  const num=k=>k.split('|')[2], ord=(a,b)=>(a.startsWith('N8ARZON|')?0:1)-(b.startsWith('N8ARZON|')?0:1)||num(a).localeCompare(num(b),undefined,{numeric:true});
+  const out=[...m.entries()].sort((a,b)=>+a[0]-+b[0]).map(([g,ks])=>({g,ks:ks.sort(ord)}));
+  if(nivel==='N7'||nivel==='N8'){const ja=Object.keys(CAT).filter(k=>k.startsWith('JA|'+ap+'|')&&pgOk(k,nivel)).sort(ord);if(ja.length)out.push({g:'JA',ks:ja});}
+  return out;
+}
+function pgNombre(g,ap){if(g==='JA')return'Juveniles';if(g==='0')return'Sin grupo';return 'Grupo '+(ap==='SALTO'?g:(ROM[+g]||g));}
+const pgLetra=k=>CAT[k].sv?'SV':(k.startsWith('JA|')?'A':(CAT[k].l||''));
+function pgHTML(a){
+  const L=pgLista(ui.ap,a.nivel);
+  if(!L.length)return'<p class="pg-ayuda">No hay elementos del Código para este aparato.</p>';
+  const g=PG.ap===ui.ap&&L.some(x=>x.g===PG.g)?PG.g:null;
+  let h='<div class="pg-chips" role="group" aria-label="Grupo del Código">'+L.map(x=>`<button type="button" class="pg-chip${x.g===g?' on':''}" data-act="pggrupo" data-v="${esc(x.g)}">${esc(pgNombre(x.g,ui.ap))} <small>${x.ks.length}</small></button>`).join('')+'</div>';
+  if(!g)return h+'<p class="pg-ayuda">Elige un grupo para ver sus elementos en el orden del Código.</p>';
+  const G=L.find(x=>x.g===g), orden=Object.keys(LV);
+  const letras=ui.ap==='SALTO'?[]:[...new Set(G.ks.map(pgLetra))].sort((x,y)=>(x==='SV'?99:orden.indexOf(x))-(y==='SV'?99:orden.indexOf(y)));
+  const l=letras.includes(PG.l)?PG.l:null;
+  if(letras.length>1)h+='<div class="pg-chips pg-letras" role="group" aria-label="Valor"><button type="button" class="pg-chip'+(l?'':' on')+'" data-act="pgletra" data-v="">Todos</button>'+letras.map(x=>`<button type="button" class="pg-chip${x===l?' on':''}" data-act="pgletra" data-v="${esc(x)}">${x==='SV'?'Sin valor':esc(x)+' <small>'+(LV[x]||0).toFixed(1)+'</small>'}</button>`).join('')+'</div>';
+  const ks=l?G.ks.filter(k=>pgLetra(k)===l):G.ks;
+  h+=`<div class="sug pg-lista">`;
+  for(const k of ks){const e=CAT[k], r=rowFromKey(k), nm=nombreDe(k);
+    const id=r.t==='JA'?'Juvenil / virtual':keyLabel(r);
+    const val=r.t==='JA'?'A 0.1':e.sv?'Sin valor':ui.ap==='SALTO'?((a.nivel==='N7'||a.nivel==='N8')?'USAG '+(+r.v||0).toFixed(1):(e.v??'-')):`${r.l} ${(LV[r.l]||0).toFixed(1)}`;
+    h+=`<button type="button" class="sg" data-act="pick" data-k="${esc(k)}" data-n="${esc(nm)}" data-a=""><span class="sg-top"><span class="sg-nm">${esc(nm)}</span><span class="sg-val">${esc(val)}</span></span>
+      <span class="sg-id">${esc(id)}</span>${nm!==e.d?`<span class="sg-es">${esc(e.d)}</span>`:''}${e.en&&e.en!==e.d?`<span class="sg-en">EN: ${esc(e.en)}</span>`:''}</button>`;}
+  return h+'</div>';
+}
+function pgTabs(){return `<div class="pg-tabs" role="tablist"><button type="button" role="tab" aria-selected="${PG.modo!=='g'}" class="${PG.modo!=='g'?'on':''}" data-act="pgmodo" data-v="">🔎 Buscar</button><button type="button" role="tab" aria-selected="${PG.modo==='g'}" class="${PG.modo==='g'?'on':''}" data-act="pgmodo" data-v="g">📚 Por grupo</button></div>`;}
+function pgClic(act,el){
+  if(act==='pgmodo'){PG.modo=el.dataset.v==='g'?'g':'';try{localStorage.setItem('editor_agregar_modo',PG.modo);}catch(e){}ui.q='';ui.replace=-1;render();return true;}
+  if(act==='pggrupo'){const v=el.dataset.v;PG.g=PG.ap===ui.ap&&PG.g===v?null:v;PG.ap=ui.ap;PG.l=null;render();return true;}
+  if(act==='pgletra'){PG.l=el.dataset.v||null;render();return true;}
+  return false;
+}
+
 /* ---------- eventos ---------- */
 root.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el)return;
   if(el.dataset.act!=='del')ui.del=-1;
   const act=el.dataset.act, i=+el.dataset.i, a=ui.atleta&&S.atletas[ui.atleta], rows=a&&a.r[ui.ap];
+  if(act.startsWith('pg')&&pgClic(act,el))return;
   if(act==='open'){ui={view:'athlete',atleta:el.dataset.v,ap:'PISO',open:-1,q:'',replace:-1};return render();}
   if(act==='list'){ui.view='list';ui.open=-1;return render();}
   if(act==='ap'){ui.ap=el.dataset.v;ui.open=-1;ui.q='';ui.replace=-1;return render();}

@@ -246,3 +246,16 @@ button{cursor:pointer}
 .sg-man{border-left-color:var(--warn);background:rgba(255,179,71,.06)}
 .sg-man .sg-nm{font-size:16px;color:var(--warn)}
 .sg-vacio{color:var(--warn);font-size:14px;padding:4px 2px}
+
+/* Agregar elemento: pestañas Buscar / Por grupo y lista del Código por grupo y valor */
+.pg-tabs{display:flex;gap:6px;margin:0 0 10px;padding:4px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.pg-tabs button{flex:1;border:0;border-radius:9px;padding:10px 8px;font-weight:800;font-size:15px;background:transparent;color:var(--muted);cursor:pointer}
+.pg-tabs button.on{background:var(--acc);color:#fff}
+.pg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.pg-chip{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:800;font-size:15px;background:rgba(255,255,255,.06);color:var(--txt);cursor:pointer}
+.pg-chip small{font-weight:600;opacity:.7;font-size:12px}
+.pg-chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pg-letras .pg-chip{padding:7px 12px;font-size:14px}
+.pg-ayuda{margin:6px 0 2px;color:var(--muted);font-size:14px}
+.pg-lista{max-height:none}
+@media print{.pg-tabs,.pg-chips,.pg-lista,.pg-ayuda{display:none!important}}
