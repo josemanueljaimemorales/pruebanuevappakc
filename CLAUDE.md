@@ -34,7 +34,7 @@ Se publica con GitHub Pages desde la rama `main`. Usuario: Manu (José Manuel Ja
   1. Borrar datos reales (colecciones de Firebase sin `_prueba`, archivos de Drive, respaldos).
   2. Cambiar DNS en Cloudflare.
   3. Tocar la app oficial (`GAV-APP-AKC`): sigue esperando su "pásalo a la oficial".
-- PRs en los demás repos: cuando Manu apruebe los cambios, Claude abre el PR y también hace el merge.
+- Los demás repos de Manu tienen la misma autorización en su `CLAUDE.md`. En `Kids-Center-Gimnasia/AguilasKC` (compartido con el equipo): cuando Manu apruebe los cambios, Claude abre el PR y también hace el merge.
 - Cambiar solo lo que se pide; no rehacer ni "mejorar" otras partes; no romper funciones existentes. Si algo falla repetidamente, volver a la última versión funcional.
 - **No modificar el editor de rutinas** (`modulos/rutinas/editor.*`) salvo que Manu lo pida explícitamente.
 - Distinguir lo hecho, lo probado y lo verificado; no afirmar que algo funciona sin probarlo.
