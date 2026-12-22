@@ -5,7 +5,8 @@ Se publica con GitHub Pages desde la rama `main`. Usuario: Manu (José Manuel Ja
 
 ## Repos
 - `pruebanuevappakc` = **app de prueba**. Todo cambio nuevo se hace y se prueba aquí primero.
-- `GAV-APP-AKC` = **app oficial**. No se toca hasta que Manu diga que lo de prueba ya funciona ("pásalo a la oficial").
+- **App oficial = aguilaskc.net** (`Kids-Center-Gimnasia/AguilasKC`, `gav/app/`; Manu, 22-dic-2026). Tiene su propio proyecto de Claude: desde aquí no se toca. "Pásalo a la oficial" = llevarlo a aguilaskc.net desde ese proyecto, con sus reglas.
+- `GAV-APP-AKC` = **app oficial anterior**, ya no lo es. No modificarla sin que Manu lo pida: usa los datos reales de Firebase y Fuerza Diego toma de ahí su logo. Donde esta guía dice "la oficial" con pasos de `GAV-APP-AKC` (`SUFIJO_FIREBASE`, commit 6ee5541), son de esa app anterior.
 - Al pasar a la oficial: copiar los cambios y poner `SUFIJO_FIREBASE = ""` en `cliente/fuentes.js`.
 - Antes de pasar a la oficial, comparar la oficial actual contra el commit "base: espejo de GAV-APP-AKC" (6ee5541): si cambió algo allá (p. ej. `modulos/mvp/app.js` con fotos en `foto1`/`foto2`), integrarlo, no sobrescribirlo. Nunca copiar archivos de prueba encima sin revisar.
 
@@ -33,7 +34,7 @@ Se publica con GitHub Pages desde la rama `main`. Usuario: Manu (José Manuel Ja
 - **Autorización permanente en la app de prueba** (Manu, 22-dic-2026): en `pruebanuevappakc` y sus datos `_prueba`, Claude puede editar, subir, abrir PR, hacer el merge y revertir lo que Manu pida sin volver a pedirle permiso (Manu no lo hace a mano). Al terminar, avisar qué se hizo y cómo se deshace. Siempre pedir permiso antes de:
   1. Borrar datos reales (colecciones de Firebase sin `_prueba`, archivos de Drive, respaldos).
   2. Cambiar DNS en Cloudflare.
-  3. Tocar la app oficial (`GAV-APP-AKC`): sigue esperando su "pásalo a la oficial".
+  3. Tocar la app oficial (aguilaskc.net) o la anterior (`GAV-APP-AKC`).
 - Los demás repos de Manu tienen la misma autorización en su `CLAUDE.md`. En `Kids-Center-Gimnasia/AguilasKC` (compartido con el equipo): cuando Manu apruebe los cambios, Claude abre el PR y también hace el merge.
 - Cambiar solo lo que se pide; no rehacer ni "mejorar" otras partes; no romper funciones existentes. Si algo falla repetidamente, volver a la última versión funcional.
 - **No modificar el editor de rutinas** (`modulos/rutinas/editor.*`) salvo que Manu lo pida explícitamente.
