@@ -30,7 +30,11 @@ Se publica con GitHub Pages desde la rama `main`. Usuario: Manu (José Manuel Ja
 - Normativos une Excel + nube por aparato+clasificación+elemento (no por fila); la nube manda y nunca se borran avances.
 
 ## Reglas de trabajo (de Manu)
-- PRs: cuando Manu apruebe los cambios, Claude abre el PR y también hace el merge (Manu no lo hace a mano).
+- **Autorización permanente en la app de prueba** (Manu, 22-dic-2026): en `pruebanuevappakc` y sus datos `_prueba`, Claude puede editar, subir, abrir PR, hacer el merge y revertir lo que Manu pida sin volver a pedirle permiso (Manu no lo hace a mano). Al terminar, avisar qué se hizo y cómo se deshace. Siempre pedir permiso antes de:
+  1. Borrar datos reales (colecciones de Firebase sin `_prueba`, archivos de Drive, respaldos).
+  2. Cambiar DNS en Cloudflare.
+  3. Tocar la app oficial (`GAV-APP-AKC`): sigue esperando su "pásalo a la oficial".
+- PRs en los demás repos: cuando Manu apruebe los cambios, Claude abre el PR y también hace el merge.
 - Cambiar solo lo que se pide; no rehacer ni "mejorar" otras partes; no romper funciones existentes. Si algo falla repetidamente, volver a la última versión funcional.
 - **No modificar el editor de rutinas** (`modulos/rutinas/editor.*`) salvo que Manu lo pida explícitamente.
 - Distinguir lo hecho, lo probado y lo verificado; no afirmar que algo funciona sin probarlo.
